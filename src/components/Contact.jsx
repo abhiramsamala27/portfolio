@@ -1,115 +1,296 @@
-import React from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, MessageCircle, Instagram } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Github, Linkedin, Mail, Send } from 'lucide-react';
+import { siteConfig } from '../data/portfolioData';
+import './Contact.css';
 
-const Contact = () => {
+const initialForm = { name: '', email: '', message: '', company: '' };
+
+function validate(values) {
+  const errors = {};
+  if (!values.name.trim() || values.name.trim().length < 2) {
+    errors.name = 'Please enter your name.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errors.email = 'Please enter a valid email address.';
+  }
+  if (!values.message.trim() || values.message.trim().length < 10) {
+    errors.message = 'Please write a short message (at least 10 characters).';
+  }
+  return errors;
+}
+
+export default function Contact() {
+  const [values, setValues] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | submitting | success | mailto | error
+  const [feedback, setFeedback] = useState('');
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+    if (status !== 'idle') {
+      setStatus('idle');
+      setFeedback('');
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // Ignore bot submissions filling the hidden honeypot
+    if (values.company) return;
+
+    const validationErrors = validate(values);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
+
+    if (siteConfig.contactFormEndpoint) {
+      setStatus('submitting');
+      try {
+        const response = await fetch(siteConfig.contactFormEndpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            email: values.email.trim(),
+            message: values.message.trim(),
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Request failed');
+        }
+
+        setStatus('success');
+        setFeedback('Thanks for reaching out! Your message has been sent.');
+        setValues(initialForm);
+      } catch {
+        setStatus('error');
+        setFeedback(
+          `Could not send right now. Please email me directly at ${siteConfig.email}.`
+        );
+      }
+      return;
+    }
+
+    // Fallback: open pre-filled email draft when no form endpoint is configured yet
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${values.name.trim()}`);
+    const body = encodeURIComponent(
+      `Name: ${values.name.trim()}\nEmail: ${values.email.trim()}\n\n${values.message.trim()}`
+    );
+    window.location.href = `mailto:${siteConfig.email}?subject=${subject}&body=${body}`;
+    setStatus('mailto');
+    setFeedback(
+      `Your email app should open with a pre-filled draft to ${siteConfig.email}. You can also copy the email address on the left.`
+    );
+  };
+
   return (
-    <section id="contact" style={{ padding: '150px 0', backgroundColor: 'var(--bg-primary)' }}>
+    <section id="contact" className="section section--surface">
       <div className="container">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1 }}
-          style={{
-            backgroundColor: 'var(--bg-secondary)',
-            padding: '5rem 2rem',
-            borderRadius: '24px',
-            textAlign: 'center',
-            border: '1px solid var(--glass-border)',
-            position: 'relative',
-            overflow: 'hidden'
-          }}
-        >
-          {/* Animated Background Glow */}
+        <div className="contact__grid">
           <motion.div
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.1, 0.2, 0.1]
-            }}
-            transition={{ duration: 10, repeat: Infinity }}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: '100%',
-              height: '100%',
-              background: 'radial-gradient(circle, var(--accent) 0%, transparent 60%)',
-              zIndex: 0
-            }}
-          />
-
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', marginBottom: '1.5rem', fontFamily: "'Playfair Display', serif" }}>
-              Let's Build Something <br />
-              <span style={{ color: 'var(--accent)' }}>Great Together</span>
-            </h2>
-            <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '3.5rem', maxWidth: '600px', margin: '0 auto 3.5rem auto' }}>
-              Need a website, web app or custom solution? Let's talk about how I can help your business grow.
-            </p>
-
-            <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <motion.a
-                href="https://wa.me/918369756381"
-                whileHover={{ scale: 1.05, y: -5 }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.8rem',
-                  padding: '1rem 2.5rem',
-                  backgroundColor: '#25D366',
-                  color: 'white',
-                  borderRadius: '100px',
-                  fontWeight: '700',
-                  fontSize: '1rem'
-                }}
-              >
-                <MessageCircle size={20} /> WhatsApp
-              </motion.a>
-
-              <motion.a
-                href="mailto:abhiramsamala27@gmail.com"
-                whileHover={{ scale: 1.05, y: -5, boxShadow: '0 10px 30px rgba(26,26,46,0.3)' }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.8rem',
-                  padding: '1rem 2.5rem',
-                  backgroundColor: '#1A1A2E',
-                  color: '#FFFFFF',
-                  borderRadius: '100px',
-                  fontWeight: '700',
-                  fontSize: '1rem',
-                  boxShadow: '0 4px 15px rgba(26,26,46,0.15)'
-                }}
-              >
-                <Mail size={20} /> Email Me
-              </motion.a>
-
-              <motion.a
-                href="https://instagram.com/abhiram__samala"
-                whileHover={{ scale: 1.05, y: -5 }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.8rem',
-                  padding: '1rem 2.5rem',
-                  background: 'linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%)',
-                  color: 'white',
-                  borderRadius: '100px',
-                  fontWeight: '700',
-                  fontSize: '1rem'
-                }}
-              >
-                <Instagram size={20} /> Instagram
-              </motion.a>
+            className="contact__info"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45 }}
+          >
+            <div className="section-header contact__header">
+              <span className="section-eyebrow">Contact</span>
+              <h2 className="section-title">
+                Let&apos;s <span>Connect</span>
+              </h2>
+              <p className="section-subtitle">
+                Looking for an engineering intern or junior developer, or want to collaborate on a web project? Send a message or reach out directly.
+              </p>
             </div>
-          </div>
-        </motion.div>
+
+            <ul className="contact__links">
+              <li>
+                <a href={`mailto:${siteConfig.email}`} className="contact-link">
+                  <span className="contact-link__icon" aria-hidden="true">
+                    <Mail size={18} />
+                  </span>
+                  <span>
+                    <span className="contact-link__label">Email</span>
+                    <span className="contact-link__value">{siteConfig.email}</span>
+                  </span>
+                </a>
+              </li>
+
+              {siteConfig.githubUrl && (
+                <li>
+                  <a
+                    href={siteConfig.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact-link"
+                  >
+                    <span className="contact-link__icon" aria-hidden="true">
+                      <Github size={18} />
+                    </span>
+                    <span>
+                      <span className="contact-link__label">GitHub</span>
+                      <span className="contact-link__value">github.com/abhiramsamala27</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+
+              {siteConfig.linkedinUrl && (
+                <li>
+                  <a
+                    href={siteConfig.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact-link"
+                  >
+                    <span className="contact-link__icon" aria-hidden="true">
+                      <Linkedin size={18} />
+                    </span>
+                    <span>
+                      <span className="contact-link__label">LinkedIn</span>
+                      <span className="contact-link__value">Connect on LinkedIn</span>
+                    </span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </motion.div>
+
+          <motion.form
+            className="contact-form"
+            onSubmit={handleSubmit}
+            noValidate
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+          >
+            {/* Honeypot anti-spam field */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="contact-company">Company</label>
+              <input
+                id="contact-company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={values.company}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="contact-name" className="form-label">
+                Name
+              </label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your name"
+                value={values.name}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                className={`form-input ${errors.name ? 'is-invalid' : ''}`}
+                required
+              />
+              {errors.name && (
+                <p id="contact-name-error" className="form-error" role="alert">
+                  {errors.name}
+                </p>
+              )}
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="contact-email" className="form-label">
+                Email
+              </label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={values.email}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                className={`form-input ${errors.email ? 'is-invalid' : ''}`}
+                required
+              />
+              {errors.email && (
+                <p id="contact-email-error" className="form-error" role="alert">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="contact-message" className="form-label">
+                Message
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={5}
+                placeholder="Tell me about the role, internship, or project..."
+                value={values.message}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                className={`form-input form-textarea ${errors.message ? 'is-invalid' : ''}`}
+                required
+              />
+              {errors.message && (
+                <p id="contact-message-error" className="form-error" role="alert">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary contact-form__submit"
+              disabled={status === 'submitting'}
+            >
+              <Send size={16} aria-hidden="true" />
+              {status === 'submitting' ? 'Sending...' : 'Send Message'}
+            </button>
+
+            {feedback && (
+              <p
+                className={`form-feedback ${
+                  status === 'error' ? 'form-feedback--error' : 'form-feedback--success'
+                }`}
+                role={status === 'error' ? 'alert' : 'status'}
+              >
+                {status === 'error' ? (
+                  <AlertCircle size={16} aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                )}
+                <span>{feedback}</span>
+              </p>
+            )}
+          </motion.form>
+        </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

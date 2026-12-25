@@ -1,188 +1,161 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { siteConfig } from '../data/portfolioData';
+import './Navbar.css';
 
-const Navbar = () => {
+export default function Navbar({ theme, onToggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
 
+  // Track scroll position for sticky backdrop elevation
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Home', href: '#home' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  // Track active section with IntersectionObserver
+  useEffect(() => {
+    const sectionIds = siteConfig.navLinks.map((link) => link.href.slice(1));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (!elements.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.3, 0.6],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Close mobile menu on Escape and lock body scroll while open
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const handleNavClick = () => setMenuOpen(false);
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-        scrolled ? 'py-4 glass shadow-lg' : 'py-8 bg-transparent'
-      }`}
-    >
-      <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <a href="#home" style={{ fontSize: '1.5rem', fontWeight: '800', letterSpacing: '2px', color: 'var(--text-primary)' }}>
-          ABHIRAM<span style={{ color: 'var(--accent)' }}>.</span>
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+      <div className="container navbar__inner">
+        <a
+          href="#home"
+          className="navbar__brand"
+          aria-label={`${siteConfig.name} home`}
+          onClick={handleNavClick}
+        >
+          {siteConfig.brandMark}
+          <span className="navbar__dot" aria-hidden="true">
+            .
+          </span>
         </a>
 
-        {/* Desktop Menu */}
-        <ul className="desktop-menu" style={{ display: 'flex', gap: '2.5rem', alignItems: 'center' }}>
-          {navLinks.map((link) => (
-            <li key={link.name}>
-              <a 
-                href={link.href} 
-                style={{ 
-                  fontSize: '0.85rem', 
-                  fontWeight: '600', 
-                  color: scrolled ? 'var(--text-primary)' : 'var(--text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '2px'
-                }}
-                className="nav-link"
-              >
-                {link.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <nav className="navbar__nav" aria-label="Primary navigation">
+          <ul className="navbar__list">
+            {siteConfig.navLinks.map((link) => {
+              const isActive = activeSection === link.href;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className={`navbar__link ${isActive ? 'is-active' : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-          <motion.a
-            href="#contact"
-            whileHover={{ scale: 1.05, backgroundColor: 'var(--accent)', color: 'var(--bg-primary)' }}
-            whileTap={{ scale: 0.95 }}
-            style={{
-              padding: '0.8rem 1.8rem',
-              border: '1px solid var(--accent)',
-              borderRadius: '4px',
-              color: 'var(--accent)',
-              fontWeight: '700',
-              fontSize: '0.85rem',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              display: 'none', /* Shown via media query in style tag */
-              textAlign: 'center'
-            }}
-            className="hire-btn"
+        <div className="navbar__actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-pressed={theme === 'dark'}
+            title={`Switch to ${theme === 'dark' ? 'light (gold)' : 'dark (emerald)'} theme`}
           >
-            Hire Me
-          </motion.a>
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
 
-          {/* Mobile Toggle */}
-          <button 
-            className="mobile-toggle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            style={{ color: 'var(--text-primary)', display: 'none' }}
+          <button
+            type="button"
+            className="navbar__menu-btn"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
           >
-            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            style={{
-              position: 'fixed',
-              top: 0,
-              right: 0,
-              width: '100%',
-              height: '100vh',
-              backgroundColor: 'var(--bg-primary)',
-              zIndex: 100,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '2rem'
-            }}
+            id="mobile-navigation"
+            className="mobile-drawer"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.22 }}
           >
-            <button 
-              onClick={() => setMobileMenuOpen(false)}
-              style={{ position: 'absolute', top: '2rem', right: '2rem', color: 'var(--text-primary)' }}
-            >
-              <X size={32} />
-            </button>
-            {navLinks.map((link) => (
-              <a 
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ fontSize: '2rem', fontWeight: '700', color: 'var(--text-primary)', textTransform: 'uppercase' }}
-              >
-                {link.name}
-              </a>
-            ))}
-            <motion.a
-              href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              style={{
-                marginTop: '2rem',
-                padding: '1rem 3rem',
-                backgroundColor: 'var(--accent)',
-                color: 'var(--bg-primary)',
-                fontWeight: '800',
-                borderRadius: '4px',
-                fontSize: '1.2rem',
-                textAlign: 'center'
-              }}
-            >
-              Hire Me
-            </motion.a>
+            <nav aria-label="Mobile navigation">
+              <ul className="mobile-drawer__list">
+                {siteConfig.navLinks.map((link) => {
+                  const isActive = activeSection === link.href;
+                  return (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        className={`mobile-drawer__link ${isActive ? 'is-active' : ''}`}
+                        aria-current={isActive ? 'location' : undefined}
+                        onClick={handleNavClick}
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-      
-      <style jsx>{`
-        .nav-link {
-          position: relative;
-        }
-        .nav-link::after {
-          content: '';
-          position: absolute;
-          width: 0;
-          height: 2px;
-          bottom: -5px;
-          left: 0;
-          background-color: var(--accent);
-          transition: width 0.3s ease;
-        }
-        .nav-link:hover::after {
-          width: 100%;
-        }
-        .nav-link:hover {
-          color: var(--accent) !important;
-        }
-        
-        @media (min-width: 769px) {
-          .hire-btn { display: block !important; }
-        }
-
-        @media (max-width: 768px) {
-          .desktop-menu { display: none !important; }
-          .mobile-toggle { display: block !important; }
-          .hire-btn { display: none !important; }
-        }
-      `}</style>
-    </motion.nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

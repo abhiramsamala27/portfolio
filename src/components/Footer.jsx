@@ -10,13 +10,16 @@ export default function Footer() {
       <div className="container footer__inner">
         <div className="footer__brand-group">
           <a href="#home" className="footer__brand">
-            {siteConfig.brandMark}
-            <span className="footer__dot" aria-hidden="true">
-              .
+            <span className="footer__logo">{siteConfig.initials}</span>
+            <span>
+              {siteConfig.brandMark}
+              <span className="footer__dot" aria-hidden="true">
+                .
+              </span>
             </span>
           </a>
           <p className="footer__copy">
-            &copy; {year} {siteConfig.name}. Built with React &amp; Vite.
+            &copy; {year} {siteConfig.name} · Crafted with React, Vite &amp; Framer Motion.
           </p>
         </div>
 
@@ -26,7 +29,7 @@ export default function Footer() {
             className="footer__icon-link"
             aria-label="Send email to Abhiram Samala"
           >
-            <Mail size={18} aria-hidden="true" />
+            <Mail size={17} aria-hidden="true" />
           </a>
 
           {siteConfig.githubUrl && (
@@ -37,7 +40,7 @@ export default function Footer() {
               className="footer__icon-link"
               aria-label="GitHub profile (opens in new tab)"
             >
-              <Github size={18} aria-hidden="true" />
+              <Github size={17} aria-hidden="true" />
             </a>
           )}
 
@@ -49,13 +52,13 @@ export default function Footer() {
               className="footer__icon-link"
               aria-label="LinkedIn profile (opens in new tab)"
             >
-              <Linkedin size={18} aria-hidden="true" />
+              <Linkedin size={17} aria-hidden="true" />
             </a>
           )}
 
           <a href="#home" className="footer__top-link">
-            <ArrowUp size={15} aria-hidden="true" />
-            Back to top
+            <ArrowUp size={14} aria-hidden="true" />
+            Top
           </a>
         </div>
       </div>

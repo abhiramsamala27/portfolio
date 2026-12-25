@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion';
 import { Layout, Palette, Plug, Sparkles } from 'lucide-react';
 import { services } from '../data/portfolioData';
+import SpotlightCard from './SpotlightCard';
 import './Services.css';
 
 const iconMap = {
@@ -14,13 +14,16 @@ export default function Services() {
   return (
     <section id="services" className="section">
       <div className="container">
-        <div className="section-header">
-          <span className="section-eyebrow">What I Do</span>
+        <div className="section-header section-header--center">
+          <span className="section-eyebrow">
+            <Sparkles size={13} aria-hidden="true" />
+            What I Do
+          </span>
           <h2 className="section-title">
-            Services &amp; <span>Focus Areas</span>
+            Services &amp; <span className="gradient-text">Focus Areas</span>
           </h2>
           <p className="section-subtitle">
-            Areas where I can contribute immediately to teams, internships, and web projects.
+            Where I bring clean craftsmanship to teams, internships, and web products.
           </p>
         </div>
 
@@ -28,20 +31,26 @@ export default function Services() {
           {services.map((service, index) => {
             const Icon = iconMap[service.iconName] || Layout;
             return (
-              <motion.article
+              <SpotlightCard
                 key={service.title}
+                as="article"
                 className="service-card"
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: index * 0.06 }}
               >
-                <span className="service-card__icon" aria-hidden="true">
-                  <Icon size={20} />
-                </span>
+                <div className="service-card__top">
+                  <span className="service-card__icon" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  <span className="service-card__num" aria-hidden="true">
+                    0{index + 1}
+                  </span>
+                </div>
                 <h3 className="service-card__title">{service.title}</h3>
                 <p className="service-card__desc">{service.description}</p>
-              </motion.article>
+              </SpotlightCard>
             );
           })}
         </div>

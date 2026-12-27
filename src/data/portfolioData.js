@@ -9,21 +9,21 @@ export const siteConfig = {
   brandMark: 'ABHIRAM',
   initials: 'AS',
   role: 'Full Stack Developer',
-  heroLabel: 'Engineering Student · Full Stack Developer',
+  heroLabel: 'Engineering Student',
+  heroHeadlinePrefix: 'Abhiram Samala.',
+  heroHeadlineBody: 'I build full-stack web apps with React, Node.js and Flask.',
   heroSummary:
-    'I am an engineering student learning full-stack engineering end-to-end — turning ideas into responsive web apps, clean backends, and practical projects.',
-  resumeUrl: null, // Add e.g. '/Abhiram_Samala_Resume.pdf' once ready
+    'Focused on shipping reliable products end-to-end — from database schemas and APIs to responsive interfaces — while looking for software engineering internships and junior developer roles.',
+  resumeUrl: null, // Place PDF in public/Abhiram_Samala_Resume.pdf and set '/Abhiram_Samala_Resume.pdf'
   email: 'abhiramsamala27@gmail.com',
   githubUrl: 'https://github.com/abhiramsamala27',
   linkedinUrl: null, // Add your LinkedIn profile URL when ready
   contactFormEndpoint: import.meta.env.VITE_CONTACT_FORM_ENDPOINT || '',
   navLinks: [
-    { label: 'About', href: '#about' },
-    { label: 'Journey', href: '#journey' },
-    { label: 'Skills', href: '#skills' },
     { label: 'Projects', href: '#projects' },
     { label: 'Experience', href: '#experience' },
-    { label: 'Services', href: '#services' },
+    { label: 'Skills', href: '#skills' },
+    { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' },
   ],
 };
@@ -31,81 +31,20 @@ export const siteConfig = {
 export const aboutContent = {
   heading: 'About Me',
   paragraphs: [
-    'I am Abhiram Samala, an engineering student who genuinely enjoys building software from the ground up — from backend logic and databases to the interfaces people use every day.',
-    'My journey started with C and C++ after 10th grade, grew through Python and Java, and turned into real web projects built with React, Node.js, Flask, PHP, and SQL/NoSQL databases.',
-    'Skills like UI/UX enhancement, theme refinement, and API integration are all part of my toolkit, and I keep practicing them naturally as I build projects and completed my online internship at Thiranex.',
-    'Right now, I am focused on learning full-stack engineering deeply — strengthening my core concepts, shipping stronger real-world projects, and getting ready for software engineering internships and junior developer roles.',
+    'I am an engineering student who learns by building real software from backend logic and databases through to the user interface. I started with C and C++ after 10th grade, added Python and Java, and applied those fundamentals across web projects and my online internship at Thiranex.',
+    'I use AI tools to prototype faster, and I review and debug what they produce. Right now, I am deepening my full-stack engineering fundamentals while preparing for software engineering internships and junior developer roles.',
   ],
   highlights: [
     {
       label: 'Current Focus',
-      value: 'Learning Full-Stack Engineering',
+      value: 'Full-stack engineering fundamentals, clean UI/UX, and reliable APIs.',
     },
     {
       label: 'Availability',
-      value: 'Open to Internships & Junior Roles',
+      value: 'Open to software engineering internships and junior developer roles.',
     },
   ],
 };
-
-export const journeySteps = [
-  {
-    step: '01',
-    stage: 'After 10th',
-    title: 'First Steps in Programming',
-    description:
-      'Started my coding foundation by learning C and C++ programming, focusing on core logic, syntax, and problem-solving fundamentals.',
-    tags: ['C', 'C++', 'Logic Building'],
-  },
-  {
-    step: '02',
-    stage: '11th Grade',
-    title: 'Exploring Python',
-    description:
-      'Learned Python to write cleaner, faster scripts and strengthen my understanding of data handling and structured programming.',
-    tags: ['Python', 'Scripting'],
-  },
-  {
-    step: '03',
-    stage: 'After 12th',
-    title: 'Object-Oriented Foundations',
-    description:
-      'Attended Java classes to build a solid grasp of object-oriented programming concepts and typed application structure.',
-    tags: ['Java', 'OOP'],
-  },
-  {
-    step: '04',
-    stage: 'Engineering Begins',
-    title: 'Applying Skills to Real Projects',
-    description:
-      'Started turning theory into working software, including a Rock Paper Scissors game and a PHP-based fitness class booking website connected to MySQL.',
-    tags: ['HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL'],
-  },
-  {
-    step: '05',
-    stage: '2nd Year',
-    title: 'AI-Assisted Development',
-    description:
-      'Adopted AI-assisted development ("vibe coding") to accelerate prototyping, explore full-stack architectures, and ship web apps and websites faster.',
-    tags: ['AI Tools', 'React', 'Node.js', 'Full Stack'],
-  },
-  {
-    step: '06',
-    stage: 'Thiranex Internship',
-    title: 'Delivering Under Real Deadlines',
-    description:
-      'Completed an online internship at Thiranex, building websites and learning how to plan, execute, and deliver work quickly and on time.',
-    tags: ['Web Development', 'Delivery', 'Team Workflow'],
-  },
-  {
-    step: '07',
-    stage: 'Now',
-    title: 'Refining Craft & Integration',
-    description:
-      'Focusing on website UI/UX enhancement, consistent light/dark theme refinement, responsive design, and reliable REST API integration.',
-    tags: ['UI/UX', 'Themes', 'REST APIs', 'Accessibility'],
-  },
-];
 
 export const skillGroups = [
   {
@@ -172,6 +111,7 @@ export const projects = [
     mobileMockup: false,
     problem:
       'Provides a structured online platform where candidates can take mock assessments and admins can manage access cleanly.',
+    challenge: null, // Add: problem you hit and how you solved it
     features: [
       'Participant sign-in and dynamic quiz flow',
       'Admin access view backed by a REST API',
@@ -196,13 +136,15 @@ export const projects = [
     mobileMockup: false,
     problem:
       'Makes it easier to stay consistent with daily medication schedules through clear tracking and simple reminders.',
+    challenge: null, // Add: problem you hit and how you solved it
     features: [
       'Daily medication schedule with taken and missed tracking',
       'Consistency score and adherence streak overview',
       'Weekly performance summary dashboard',
       'Authenticated sessions using Flask-Login and SQLAlchemy',
+      'Companion Flutter app in the medication_app folder (Provider, SQLite, local notifications, WebView)',
     ],
-    tech: ['Python', 'Flask', 'SQLAlchemy', 'PostgreSQL', 'Firebase Admin', 'HTML/CSS'],
+    tech: ['Python', 'Flask', 'SQLAlchemy', 'PostgreSQL', 'Firebase Admin', 'Flutter'],
     role: 'Full Stack Developer',
     liveUrl: 'https://medtrack-backend-zqbl.onrender.com/',
     githubUrl: 'https://github.com/abhiramsamala27/medtrack-backend',
@@ -220,6 +162,7 @@ export const projects = [
     mobileMockup: false,
     problem:
       'Helps users organize daily tasks and deadlines with instant updates across open browser tabs.',
+    challenge: null, // Add: problem you hit and how you solved it
     features: [
       'Real-time task synchronization with Socket.io',
       'JWT authentication with bcrypt password hashing',
@@ -244,6 +187,7 @@ export const projects = [
     mobileMockup: false,
     problem:
       'Delivers a structured online storefront for browsing electronics with a dedicated REST API backend.',
+    challenge: null, // Add: problem you hit and how you solved it
     features: [
       'Multi-page React frontend with client-side routing',
       'Express and MongoDB REST API with Mongoose models',
@@ -268,6 +212,7 @@ export const projects = [
     mobileMockup: false,
     problem:
       'Allows visitors to browse available fitness classes and submit bookings saved directly to a MySQL database.',
+    challenge: null,
     features: [
       'Dynamic class schedule loaded from MySQL',
       'Class booking form using prepared SQL statements',
@@ -292,6 +237,7 @@ export const projects = [
     mobileMockup: true,
     problem:
       'Designed to replace manual bookkeeping for a traditional saree business with clear collection and expense visibility.',
+    challenge: null,
     features: [
       'Daily collection, expense, and net profit tracking',
       '6-month revenue comparison chart view',
@@ -310,7 +256,8 @@ export const experience = [
     company: 'Thiranex',
     role: 'Web Development Intern',
     mode: 'Online Internship',
-    duration: null, // Add exact duration e.g. 'Month Year – Month Year' when ready
+    duration: null, // Add exact duration e.g. 'Month Year – Month Year'
+    url: null, // Add internship/certificate/project URL when ready
     summary:
       'Worked on building websites remotely while strengthening execution speed, organization, and practical delivery habits.',
     responsibilities: [
@@ -322,32 +269,5 @@ export const experience = [
       'Learned how to deliver functional work quickly and reliably on time.',
       'Improved focus on clarity, responsiveness, and practical user-facing polish.',
     ],
-  },
-];
-
-export const services = [
-  {
-    iconName: 'layout',
-    title: 'Responsive Websites',
-    description:
-      'Mobile-first, fast-loading websites that adapt cleanly across phones, tablets, and desktop screens.',
-  },
-  {
-    iconName: 'sparkles',
-    title: 'UI/UX Enhancement',
-    description:
-      'Improving visual hierarchy, spacing, readability, and navigation so existing sites feel clearer and more polished.',
-  },
-  {
-    iconName: 'palette',
-    title: 'Theme Refinement',
-    description:
-      'Designing consistent light and dark themes with balanced color tokens, typography, and accessible contrast.',
-  },
-  {
-    iconName: 'plug',
-    title: 'API Integration',
-    description:
-      'Connecting frontends cleanly to REST APIs, handling loading and error states, and keeping secrets out of client code.',
   },
 ];

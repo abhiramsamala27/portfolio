@@ -43,9 +43,8 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
           >
-            Building sleek apps
-            <br />
-            as <span className="gradient-text">{siteConfig.name}</span>
+            <span className="gradient-text">{siteConfig.heroHeadlinePrefix}</span>{' '}
+            {siteConfig.heroHeadlineBody}
           </motion.h1>
 
           <motion.p
@@ -144,9 +143,9 @@ export default function Hero() {
       </div>
 
       <motion.a
-        href="#about"
+        href="#projects"
         className="hero__scroll-cue"
-        aria-label="Scroll to About section"
+        aria-label="Scroll to Projects section"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.85 }}

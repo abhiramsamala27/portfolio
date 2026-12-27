@@ -1,72 +1,185 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, FolderKanban, Github, Smartphone, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  FolderKanban,
+  Github,
+  Layers,
+  Terminal,
+} from 'lucide-react';
 import { projects } from '../data/portfolioData';
+import SpotlightCard from './SpotlightCard';
 import './Projects.css';
 
 const categories = ['All', 'Full Stack', 'Mobile'];
 
-function slugFromUrl(url, fallback) {
-  if (!url) return fallback;
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return fallback;
-  }
+function ProjectSpecSheet({ project, index, total }) {
+  const num = String(index + 1).padStart(2, '0');
+  const totalLabel = String(total).padStart(2, '0');
+
+  return (
+    <div className="spec-sheet">
+      <div className="spec-sheet__top">
+        <div className="spec-sheet__id">
+          <Terminal size={13} aria-hidden="true" />
+          <span>
+            PROJECT {num} / {totalLabel}
+          </span>
+        </div>
+
+        <div className="spec-sheet__badges">
+          {project.liveUrl ? (
+            <span className="spec-status spec-status--live">
+              <span className="spec-status__dot" aria-hidden="true" />
+              Live
+            </span>
+          ) : project.status ? (
+            <span className="spec-status spec-status--wip">{project.status}</span>
+          ) : (
+            <span className="spec-status spec-status--repo">Source Available</span>
+          )}
+        </div>
+      </div>
+
+      <div className="spec-sheet__heading">
+        <span className="spec-sheet__type">{project.type}</span>
+        <h3 className="spec-sheet__title">{project.title}</h3>
+        <p className="spec-sheet__role">Role: {project.role}</p>
+      </div>
+
+      <p className="spec-sheet__problem">{project.problem}</p>
+
+      {/* Architectural tech pipeline ribbon */}
+      <div className="spec-pipeline" aria-label="Technology flow">
+        <div className="spec-pipeline__label">
+          <Layers size={13} aria-hidden="true" />
+          <span>Stack</span>
+        </div>
+        <ul className="spec-pipeline__nodes">
+          {project.tech.map((tech, idx) => (
+            <li key={tech} className="spec-pipeline__item">
+              <span className="spec-node">{tech}</span>
+              {idx < project.tech.length - 1 && (
+                <ArrowRight size={12} className="spec-arrow" aria-hidden="true" />
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {project.challenge && (
+        <div className="spec-challenge">
+          <h4 className="spec-subhead">Challenge &amp; Solution</h4>
+          <p className="spec-challenge__text">{project.challenge}</p>
+        </div>
+      )}
+
+      <div className="spec-section">
+        <h4 className="spec-subhead">Key Features</h4>
+        <ul className="spec-features">
+          {project.features.map((feat) => (
+            <li key={feat} className="spec-features__item">
+              <span className="spec-check" aria-hidden="true">
+                <Check size={13} />
+              </span>
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {(project.liveUrl || project.githubUrl) && (
+        <div className="spec-actions">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary btn-sm"
+              aria-label={`Open live demo of ${project.title} (opens in new tab)`}
+            >
+              <ExternalLink size={15} aria-hidden="true" />
+              Live Demo
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
+
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+              aria-label={`View ${project.title} source code on GitHub (opens in new tab)`}
+            >
+              <Github size={15} aria-hidden="true" />
+              View Source
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [activeId, setActiveId] = useState(projects[0]?.id ?? null);
+  const [mobileOpenId, setMobileOpenId] = useState(projects[0]?.id ?? null);
 
-  const filtered =
-    activeCategory === 'All'
-      ? projects
-      : projects.filter((p) => p.category === activeCategory);
+  const filtered = useMemo(
+    () =>
+      activeCategory === 'All'
+        ? projects
+        : projects.filter((p) => p.category === activeCategory),
+    [activeCategory]
+  );
 
-  const gridVariant =
-    filtered.length === 1
-      ? 'single'
-      : filtered.length === 5
-        ? 'five'
-        : 'six';
-
-  const handleCardMove = useCallback((e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - py) * 6;
-    const ry = (px - 0.5) * 6;
-    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    e.currentTarget.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-    e.currentTarget.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-  }, []);
-
-  const handleCardLeave = useCallback((e) => {
-    e.currentTarget.style.setProperty('--rx', '0deg');
-    e.currentTarget.style.setProperty('--ry', '0deg');
-  }, []);
-
+  // Keep selected project valid when category filter changes
   useEffect(() => {
-    if (!selectedProject) return undefined;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectedProject]);
+    if (!filtered.length) return;
+    if (!filtered.some((p) => p.id === activeId)) {
+      setActiveId(filtered[0].id);
+    }
+    if (mobileOpenId && !filtered.some((p) => p.id === mobileOpenId)) {
+      setMobileOpenId(filtered[0].id);
+    }
+  }, [filtered, activeId, mobileOpenId]);
+
+  const activeIndex = Math.max(
+    0,
+    filtered.findIndex((p) => p.id === activeId)
+  );
+  const activeProject = filtered[activeIndex] || filtered[0];
+
+  const handleIndexKeyDown = (e, idx) => {
+    if (!filtered.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = (idx + 1) % filtered.length;
+      setActiveId(filtered[next].id);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = (idx - 1 + filtered.length) % filtered.length;
+      setActiveId(filtered[prev].id);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveId(filtered[0].id);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveId(filtered[filtered.length - 1].id);
+    }
+  };
 
   return (
     <section id="projects" className="section">
       <div className="container">
-        <div className="projects-top">
-          <div className="section-header section-header--center projects-top__header">
+        <div className="projects-head">
+          <div className="section-header section-header--center projects-head__text">
             <span className="section-eyebrow">
               <FolderKanban size={13} aria-hidden="true" />
               Selected Work
@@ -75,7 +188,7 @@ export default function Projects() {
               Featured <span className="gradient-text">Projects</span>
             </h2>
             <p className="section-subtitle">
-              Six curated builds framed as interactive browser decks — click any project to inspect the full case study.
+              Full-stack web apps and mobile builds from my GitHub — select any project to explore its stack and features.
             </p>
           </div>
 
@@ -106,255 +219,166 @@ export default function Projects() {
           </div>
         </div>
 
-        <motion.div layout className={`deck-grid deck-grid--${gridVariant}`}>
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, index) => {
-              const num = String(index + 1).padStart(2, '0');
-              const isHero = filtered.length === 5 && index === 0;
-              const addressLabel = project.mobileMockup
-                ? 'mobile-app'
-                : slugFromUrl(project.liveUrl, `${project.id}.local`);
-
+        {/* Desktop: Interactive Editorial Index + Live Blueprint Spec Console */}
+        <div className="showcase-desktop">
+          <div
+            className="project-index"
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Project list"
+          >
+            {filtered.map((project, idx) => {
+              const isActive = project.id === activeProject?.id;
+              const num = String(idx + 1).padStart(2, '0');
               return (
-                <motion.article
+                <button
                   key={project.id}
-                  layout
-                  className={`deck-card spotlight-card ${isHero ? 'deck-card--hero' : ''}`}
-                  onMouseMove={handleCardMove}
-                  onMouseLeave={handleCardLeave}
-                  initial={{ opacity: 0, y: 22, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.36, delay: Math.min(index * 0.04, 0.2), ease: [0.22, 1, 0.36, 1] }}
+                  type="button"
+                  role="tab"
+                  id={`project-tab-${project.id}`}
+                  aria-selected={isActive}
+                  aria-controls={`project-panel-${project.id}`}
+                  className={`index-row ${isActive ? 'is-active' : ''}`}
+                  onClick={() => setActiveId(project.id)}
+                  onMouseEnter={() => setActiveId(project.id)}
+                  onKeyDown={(e) => handleIndexKeyDown(e, idx)}
                 >
-                  {/* Browser / Device Chrome Bar */}
-                  <div className="deck-card__chrome">
-                    <div className="deck-card__dots" aria-hidden="true">
-                      <span className="deck-dot deck-dot--r" />
-                      <span className="deck-dot deck-dot--y" />
-                      <span className="deck-dot deck-dot--g" />
-                    </div>
-                    <span className="deck-card__url">
-                      {project.mobileMockup && <Smartphone size={11} aria-hidden="true" />}
-                      {addressLabel}
-                    </span>
-                    <span className="deck-card__num" aria-hidden="true">
-                      {num}
-                    </span>
-                  </div>
-
-                  {/* Interactive Visual Stage */}
-                  <button
-                    type="button"
-                    className={`deck-card__stage ${
-                      project.mobileMockup ? 'deck-card__stage--mobile' : ''
-                    }`}
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Inspect ${project.title} details`}
-                  >
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      width={project.imageWidth}
-                      height={project.imageHeight}
-                      loading="lazy"
-                      decoding="async"
-                      className={
-                        project.mobileMockup
-                          ? 'deck-card__img deck-card__img--mobile'
-                          : 'deck-card__img'
-                      }
+                  {isActive && (
+                    <motion.span
+                      layoutId="index-active-bg"
+                      className="index-row__bg"
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      aria-hidden="true"
                     />
-                    <span className="deck-card__overlay" aria-hidden="true">
-                      <span className="deck-card__overlay-pill">
-                        View Case Study <ArrowUpRight size={14} />
-                      </span>
-                    </span>
-                    {project.status && (
-                      <span className="deck-card__status">{project.status}</span>
-                    )}
-                  </button>
+                  )}
+                  {isActive && (
+                    <motion.span
+                      layoutId="index-active-bar"
+                      className="index-row__bar"
+                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  )}
 
-                  {/* Structured Body */}
-                  <div className="deck-card__body">
-                    <div className="deck-card__meta">
-                      <span className="deck-card__type">{project.type}</span>
-                      <span className="deck-card__index" aria-hidden="true">
-                        #{num}
-                      </span>
-                    </div>
+                  <span className="index-row__num">{num}</span>
 
-                    <h3 className="deck-card__title">{project.title}</h3>
-                    <p className="deck-card__desc">{project.problem}</p>
-
-                    <ul
-                      className="deck-card__tech"
-                      aria-label={`Technologies used in ${project.title}`}
-                    >
-                      {project.tech.slice(0, 4).map((item) => (
-                        <li key={item}>
-                          <span className="tag tag--accent">{item}</span>
-                        </li>
-                      ))}
-                      {project.tech.length > 4 && (
-                        <li>
-                          <span className="tag">+{project.tech.length - 4}</span>
-                        </li>
-                      )}
-                    </ul>
-
-                    <div className="deck-card__actions">
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={() => setSelectedProject(project)}
-                      >
-                        Details
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </button>
-
+                  <span className="index-row__content">
+                    <span className="index-row__title">{project.title}</span>
+                    <span className="index-row__meta">
+                      <span>{project.type}</span>
                       {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-secondary btn-sm"
-                          aria-label={`Open live demo of ${project.title} (opens in new tab)`}
-                        >
-                          <ExternalLink size={14} aria-hidden="true" />
+                        <span className="index-row__live">
+                          <span className="spec-status__dot" aria-hidden="true" />
                           Live
-                        </a>
+                        </span>
                       )}
+                      {!project.liveUrl && project.status && (
+                        <span className="index-row__wip">{project.status}</span>
+                      )}
+                    </span>
+                  </span>
 
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-secondary btn-sm"
-                          aria-label={`View ${project.title} on GitHub (opens in new tab)`}
-                        >
-                          <Github size={14} aria-hidden="true" />
-                          Code
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.article>
+                  <ArrowUpRight size={18} className="index-row__arrow" aria-hidden="true" />
+                </button>
               );
             })}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+
+          <SpotlightCard as="div" className="spec-console">
+            <div className="spec-console__grid-bg" aria-hidden="true" />
+            <div className="spec-console__watermark" aria-hidden="true">
+              {String(activeIndex + 1).padStart(2, '0')}
+            </div>
+
+            <AnimatePresence mode="wait">
+              {activeProject && (
+                <motion.div
+                  key={activeProject.id}
+                  id={`project-panel-${activeProject.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`project-tab-${activeProject.id}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <ProjectSpecSheet
+                    project={activeProject}
+                    index={activeIndex}
+                    total={filtered.length}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </SpotlightCard>
+        </div>
+
+        {/* Mobile & Tablet: Expanding Accordion Blueprint Deck */}
+        <div className="showcase-mobile">
+          {filtered.map((project, idx) => {
+            const isOpen = mobileOpenId === project.id;
+            const num = String(idx + 1).padStart(2, '0');
+            return (
+              <SpotlightCard
+                key={project.id}
+                as="article"
+                className={`accordion-card ${isOpen ? 'is-open' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="accordion-card__trigger"
+                  aria-expanded={isOpen}
+                  aria-controls={`mobile-spec-${project.id}`}
+                  onClick={() => setMobileOpenId(isOpen ? null : project.id)}
+                >
+                  <span className="index-row__num">{num}</span>
+                  <span className="index-row__content">
+                    <span className="index-row__title">{project.title}</span>
+                    <span className="index-row__meta">
+                      <span>{project.type}</span>
+                      {project.liveUrl && (
+                        <span className="index-row__live">
+                          <span className="spec-status__dot" aria-hidden="true" />
+                          Live
+                        </span>
+                      )}
+                      {!project.liveUrl && project.status && (
+                        <span className="index-row__wip">{project.status}</span>
+                      )}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    size={19}
+                    className={`accordion-card__chevron ${isOpen ? 'is-open' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`mobile-spec-${project.id}`}
+                      className="accordion-card__panel"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div className="accordion-card__inner">
+                        <ProjectSpecSheet
+                          project={project}
+                          index={idx}
+                          total={filtered.length}
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </SpotlightCard>
+            );
+          })}
+        </div>
       </div>
-
-      {/* Case Study Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            className="modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-          >
-            <motion.div
-              className="modal-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="project-modal-title"
-              initial={{ opacity: 0, scale: 0.94, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="modal-close"
-                aria-label="Close project details"
-                onClick={() => setSelectedProject(null)}
-              >
-                <X size={20} aria-hidden="true" />
-              </button>
-
-              <div
-                className={`modal-media ${
-                  selectedProject.mobileMockup ? 'deck-card__stage--mobile' : ''
-                }`}
-              >
-                <img
-                  src={selectedProject.image}
-                  alt={selectedProject.imageAlt}
-                  className={
-                    selectedProject.mobileMockup
-                      ? 'deck-card__img deck-card__img--mobile'
-                      : 'deck-card__img'
-                  }
-                />
-              </div>
-
-              <div className="modal-body">
-                <div className="deck-card__meta">
-                  <span className="deck-card__type">{selectedProject.type}</span>
-                  <span className="tag">{selectedProject.role}</span>
-                </div>
-
-                <h3 id="project-modal-title" className="modal-title">
-                  {selectedProject.title}
-                </h3>
-                <p className="modal-problem">{selectedProject.problem}</p>
-
-                <div>
-                  <h4 className="modal-subhead">Key Features</h4>
-                  <ul className="modal-features">
-                    {selectedProject.features.map((feat) => (
-                      <li key={feat}>{feat}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="modal-subhead">Tech Stack</h4>
-                  <ul className="deck-card__tech">
-                    {selectedProject.tech.map((item) => (
-                      <li key={item}>
-                        <span className="tag tag--accent">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {(selectedProject.liveUrl || selectedProject.githubUrl) && (
-                  <div className="modal-actions">
-                    {selectedProject.liveUrl && (
-                      <a
-                        href={selectedProject.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-primary"
-                      >
-                        <ExternalLink size={16} aria-hidden="true" />
-                        Open Live Demo
-                      </a>
-                    )}
-                    {selectedProject.githubUrl && (
-                      <a
-                        href={selectedProject.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-secondary"
-                      >
-                        <Github size={16} aria-hidden="true" />
-                        View Source on GitHub
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -1,16 +1,37 @@
-# React + Vite
+# Abhiram Samala — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio for Abhiram Samala, an engineering student applying for software engineering internships and junior developer roles.
 
-Currently, two official plugins are available:
+**Live Site:** https://portfolio-flame-three-6hydl6y349.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> Add a desktop screenshot of the live portfolio here once ready (e.g. `![Portfolio preview](./public/portfolio-preview.jpg)`).
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 18** + **Vite 5**
+- **Framer Motion** (animations respecting `prefers-reduced-motion`)
+- **Lucide React** (icons)
+- Plain CSS with custom properties for light (gold) and dark (emerald) themes
 
-## Expanding the ESLint configuration
+## Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `Hero` → `Projects` → `Experience` → `Skills` → `About` → `Contact`
+- All content is managed in [`src/data/portfolioData.js`](./src/data/portfolioData.js).
+
+## Local Setup
+
+```bash
+npm install
+npm run dev
+```
+
+To build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+### Optional Contact Form Endpoint
+
+Copy `.env.example` to `.env` and set `VITE_CONTACT_FORM_ENDPOINT` (e.g., Formspree or Web3Forms). If omitted, the form validates input and opens a pre-filled `mailto:` draft.

@@ -1,4 +1,4 @@
-import { Briefcase, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
+import { Briefcase, CheckCircle2, Sparkles } from 'lucide-react';
 import { experience } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
 import './Experience.css';
@@ -51,20 +51,6 @@ export default function Experience() {
               </div>
 
               <p className="exp-card__summary">{item.summary}</p>
-
-              {item.url && (
-                <div>
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-secondary btn-sm"
-                  >
-                    <ExternalLink size={14} aria-hidden="true" />
-                    View Internship Link
-                  </a>
-                </div>
-              )}
 
               <div className="exp-card__columns">
                 <div className="exp-card__col">

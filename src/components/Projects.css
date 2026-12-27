@@ -233,21 +233,22 @@
 }
 
 /* Blueprint Spec Console */
-.spec-console {
+.spotlight-card.spec-console {
   position: relative;
-  padding: 2rem 2.2rem;
+  padding: 2rem 2.25rem;
   border-radius: var(--radius-lg);
-  min-height: 490px;
+  min-height: 440px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  overflow: hidden;
 }
 
-.spec-console__grid-bg {
+.spotlight-card.spec-console > .spec-console__grid-bg {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 0 !important;
+  z-index: 0;
   background-image:
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
@@ -256,19 +257,24 @@
   -webkit-mask-image: radial-gradient(circle at 85% 15%, #000 0%, transparent 68%);
 }
 
-.spec-console__watermark {
+.spotlight-card.spec-console > .spec-console__watermark {
   position: absolute;
-  top: 0.4rem;
-  right: 1.5rem;
+  top: 4.25rem;
+  right: 1.75rem;
   font-family: var(--font-display);
-  font-size: clamp(6rem, 11vw, 9rem);
+  font-size: clamp(5rem, 9vw, 7.5rem);
   font-weight: 700;
   line-height: 1;
   color: var(--accent-bright);
   opacity: 0.08;
   user-select: none;
   pointer-events: none;
-  z-index: 0 !important;
+  z-index: 0;
+}
+
+.spotlight-card.spec-console > .spec-console__content {
+  position: relative;
+  z-index: 2;
 }
 
 .spec-sheet {
@@ -511,7 +517,7 @@
     overflow: hidden;
   }
 
-  .spec-console {
+  .spotlight-card.spec-console {
     position: sticky;
     top: calc(var(--nav-height) + 20px);
   }

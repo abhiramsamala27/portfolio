@@ -3,8 +3,6 @@ import { aboutContent } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
 import './About.css';
 
-const highlightIcons = [Compass, Briefcase];
-
 export default function About() {
   return (
     <section id="about" className="section">
@@ -38,27 +36,39 @@ export default function About() {
           </SpotlightCard>
 
           <div className="about-bento__side">
-            {aboutContent.highlights.map((item, index) => {
-              const Icon = highlightIcons[index] || Compass;
-              const isAccent = index === aboutContent.highlights.length - 1;
-              return (
-                <SpotlightCard
-                  key={item.label}
-                  as="article"
-                  className={`about-bento__tile ${isAccent ? 'about-bento__tile--accent' : ''}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: 0.08 + index * 0.06 }}
-                >
-                  <span className="about-bento__icon" aria-hidden="true">
-                    <Icon size={20} />
-                  </span>
-                  <h3 className="about-bento__tile-label">{item.label}</h3>
-                  <p className="about-bento__tile-value">{item.value}</p>
-                </SpotlightCard>
-              );
-            })}
+            <SpotlightCard
+              as="article"
+              className="about-bento__tile"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+            >
+              <span className="about-bento__icon" aria-hidden="true">
+                <Compass size={20} />
+              </span>
+              <h3 className="about-bento__tile-label">Current Focus</h3>
+              <p className="about-bento__tile-value">
+                Learning full-stack engineering end-to-end — frontend, backend, databases, and clean architecture.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard
+              as="article"
+              className="about-bento__tile about-bento__tile--accent"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.14 }}
+            >
+              <span className="about-bento__icon" aria-hidden="true">
+                <Briefcase size={20} />
+              </span>
+              <h3 className="about-bento__tile-label">Availability</h3>
+              <p className="about-bento__tile-value">
+                Open to software engineering internships &amp; junior developer roles.
+              </p>
+            </SpotlightCard>
           </div>
         </div>
       </div>

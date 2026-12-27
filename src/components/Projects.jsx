@@ -297,6 +297,7 @@ export default function Projects() {
                   id={`project-panel-${activeProject.id}`}
                   role="tabpanel"
                   aria-labelledby={`project-tab-${activeProject.id}`}
+                  className="spec-console__content"
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}

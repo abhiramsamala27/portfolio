@@ -12,7 +12,7 @@
   gap: 1.35rem;
 }
 
-.exp-card__accent {
+.spotlight-card.exp-card > .exp-card__accent {
   position: absolute;
   top: 0;
   left: 0;
@@ -20,6 +20,7 @@
   height: 3px;
   background: var(--accent-grad);
   pointer-events: none;
+  z-index: 0;
 }
 
 .exp-card__top {

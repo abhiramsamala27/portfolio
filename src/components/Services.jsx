@@ -1,6 +1,7 @@
 import { Layout, Palette, Plug, Sparkles } from 'lucide-react';
 import { services } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
 import './Services.css';
 
 const iconMap = {
@@ -19,9 +20,9 @@ export default function Services() {
             <Sparkles size={13} aria-hidden="true" />
             What I Do
           </span>
-          <h2 className="section-title">
+          <MaskHeading className="section-title">
             Services &amp; <span className="gradient-text">Focus Areas</span>
-          </h2>
+          </MaskHeading>
           <p className="section-subtitle">
             Where I bring clean craftsmanship to teams, internships, and web products.
           </p>

@@ -3,6 +3,7 @@ import { motion, useScroll, useSpring } from 'framer-motion';
 import { Route } from 'lucide-react';
 import { journeySteps } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
 import './Journey.css';
 
 export default function Journey() {
@@ -25,9 +26,9 @@ export default function Journey() {
             <Route size={13} aria-hidden="true" />
             My Path
           </span>
-          <h2 className="section-title">
+          <MaskHeading className="section-title">
             Learning <span className="gradient-text">Journey</span>
-          </h2>
+          </MaskHeading>
           <p className="section-subtitle">
             From my first lines of C and C++ after 10th grade to shipping full-stack apps and refining UI/UX.
           </p>

@@ -1,6 +1,7 @@
 import { Briefcase, Compass, Sparkles } from 'lucide-react';
 import { aboutContent } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
 import './About.css';
 
 export default function About() {
@@ -12,9 +13,9 @@ export default function About() {
             <Sparkles size={13} aria-hidden="true" />
             About
           </span>
-          <h2 className="section-title">
+          <MaskHeading className="section-title">
             About <span className="gradient-text">Me</span>
-          </h2>
+          </MaskHeading>
         </div>
 
         <div className="about-bento">

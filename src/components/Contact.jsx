@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   AlertCircle,
   Check,
@@ -12,6 +11,8 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
+import MagneticButton from './MagneticButton';
 import './Contact.css';
 
 const initialForm = { name: '', email: '', message: '', company: '' };
@@ -122,9 +123,9 @@ export default function Contact() {
                 <Mail size={13} aria-hidden="true" />
                 Contact
               </span>
-              <h2 className="section-title">
+              <MaskHeading className="section-title">
                 Let&apos;s Build <span className="gradient-text">Together</span>
-              </h2>
+              </MaskHeading>
               <p className="section-subtitle contact__subtitle">
                 Looking for an engineering intern, junior developer, or collaborator for your next web project? Reach out directly or drop a message.
               </p>
@@ -276,7 +277,8 @@ export default function Contact() {
                 )}
               </div>
 
-              <motion.button
+              <MagneticButton
+                as="button"
                 type="submit"
                 whileTap={{ scale: 0.97 }}
                 className="btn btn-primary contact-form__submit"
@@ -284,7 +286,7 @@ export default function Contact() {
               >
                 <Send size={16} aria-hidden="true" />
                 {status === 'submitting' ? 'Sending...' : 'Send Message'}
-              </motion.button>
+              </MagneticButton>
 
               {feedback && (
                 <p

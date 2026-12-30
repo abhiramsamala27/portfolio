@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Code2, Globe, Layers, Plug, Wrench } from 'lucide-react';
 import { skillGroups } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
 import './Skills.css';
 
 const iconMap = {
@@ -20,9 +21,9 @@ export default function Skills() {
             <Layers size={13} aria-hidden="true" />
             Tech Stack
           </span>
-          <h2 className="section-title">
+          <MaskHeading className="section-title">
             Skills &amp; <span className="gradient-text">Tools</span>
-          </h2>
+          </MaskHeading>
           <p className="section-subtitle">
             Languages, web technologies, APIs, and tools I use across projects — neatly organized, no percentage bars.
           </p>

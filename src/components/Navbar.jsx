@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { siteConfig } from '../data/portfolioData';
 import './Navbar.css';
 
-export default function Navbar({ theme, onToggleTheme }) {
+export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('#home');
@@ -57,7 +57,7 @@ export default function Navbar({ theme, onToggleTheme }) {
         className="nav-pill"
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
         <a
           href="#home"
@@ -101,45 +101,16 @@ export default function Navbar({ theme, onToggleTheme }) {
           </ul>
         </nav>
 
-        <div className="nav-pill__actions">
-          <motion.button
-            type="button"
-            className="theme-btn"
-            onClick={onToggleTheme}
-            whileTap={{ scale: 0.88 }}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            aria-pressed={theme === 'dark'}
-            title={`Switch to ${theme === 'dark' ? 'light (gold)' : 'dark (emerald)'} theme`}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={theme}
-                initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
-                animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-                transition={{ duration: 0.2 }}
-                className="theme-btn__icon"
-              >
-                {theme === 'dark' ? (
-                  <Sun size={17} aria-hidden="true" />
-                ) : (
-                  <Moon size={17} aria-hidden="true" />
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
-
-          <button
-            type="button"
-            className="nav-pill__toggle"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-          >
-            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="nav-pill__toggle"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+        >
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
       </motion.div>
 
       <AnimatePresence>

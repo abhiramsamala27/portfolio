@@ -1,0 +1,9 @@
+.mask-heading {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.mask-heading__inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}

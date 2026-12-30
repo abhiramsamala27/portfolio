@@ -1,6 +1,7 @@
 import { Briefcase, CheckCircle2, Sparkles } from 'lucide-react';
 import { experience } from '../data/portfolioData';
 import SpotlightCard from './SpotlightCard';
+import MaskHeading from './MaskHeading';
 import './Experience.css';
 
 export default function Experience() {
@@ -12,9 +13,9 @@ export default function Experience() {
             <Briefcase size={13} aria-hidden="true" />
             Experience
           </span>
-          <h2 className="section-title">
+          <MaskHeading className="section-title">
             Practical <span className="gradient-text">Experience</span>
-          </h2>
+          </MaskHeading>
           <p className="section-subtitle">
             Real-world remote internship work that sharpened delivery speed and UI execution.
           </p>
